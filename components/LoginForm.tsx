@@ -29,7 +29,7 @@ export function LoginForm({ allowedDomain, isConfigured }: { allowedDomain?: str
     const { error } = await supabase.auth.signInWithOtp({
       email: normalizedEmail,
       options: {
-        emailRedirectTo: `${window.location.origin}/`
+        emailRedirectTo: `${window.location.origin}/auth/callback`
       }
     });
 
