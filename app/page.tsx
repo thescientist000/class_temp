@@ -1,9 +1,30 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ProjectCard } from "@/components/ProjectCard";
 import { getProjects } from "@/lib/projects";
 import { createServerSupabaseClient, hasSupabaseEnv } from "@/lib/supabase";
 
-export default async function HomePage() {
+type HomePageProps = {
+  searchParams?: Promise<{
+    code?: string;
+    next?: string;
+  }>;
+};
+
+export default async function HomePage({ searchParams }: HomePageProps) {
+  const params = await searchParams;
+
+  if (params?.code) {
+    const callbackUrl = new URL("/auth/callback", "http://localhost");
+    callbackUrl.searchParams.set("code", params.code);
+
+    if (params.next) {
+      callbackUrl.searchParams.set("next", params.next);
+    }
+
+    redirect(`${callbackUrl.pathname}${callbackUrl.search}`);
+  }
+
   const { projects, error } = await getProjects();
   const currentUser = hasSupabaseEnv() ? (await (await createServerSupabaseClient()).auth.getUser()).data.user : null;
 
